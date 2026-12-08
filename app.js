@@ -526,6 +526,15 @@
     if (first) selectNode(first);
   }
 
+  /* 모바일: 필터를 바꾼 뒤 고른 노드가 화면 밖이면 그 자리로 데려간다 */
+  function revealSel() {
+    if (!isMobile()) return;
+    const el = $('.jitem.sel');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   function step(dir) {
     const order = walkOrder(S.sel);
     if (!order.length) return;
@@ -567,6 +576,7 @@
       renderControls();
       renderAll();
       ensureSel();
+      revealSel();
     });
 
     $('#grades').addEventListener('click', (e) => {
@@ -576,6 +586,7 @@
       renderControls();
       renderAll();
       ensureSel();
+      revealSel();
     });
 
     $('#lang').addEventListener('click', (e) => {
