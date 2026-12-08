@@ -518,6 +518,14 @@
     }
   }
 
+  /* 필터 결과에 선택 노드가 없으면 그 필터의 첫 노드로 옮겨 간다 */
+  function ensureSel() {
+    if (!litSet.size || litSet.has(S.sel)) return;
+    const l = D.lenses.find((x) => x.id === S.lens);
+    const first = (l && l.ids.find((id) => litSet.has(id))) || Array.from(litSet)[0];
+    if (first) selectNode(first);
+  }
+
   function step(dir) {
     const order = walkOrder(S.sel);
     if (!order.length) return;
@@ -558,11 +566,7 @@
       S.lens = b.dataset.lens;
       renderControls();
       renderAll();
-      if (!litSet.has(S.sel)) {
-        const l = D.lenses.find((x) => x.id === S.lens);
-        const first = (l && l.ids.find((id) => litSet.has(id))) || Array.from(litSet)[0];
-        if (first) selectNode(first);
-      }
+      ensureSel();
     });
 
     $('#grades').addEventListener('click', (e) => {
@@ -571,6 +575,7 @@
       S.grade = b.dataset.grade;
       renderControls();
       renderAll();
+      ensureSel();
     });
 
     $('#lang').addEventListener('click', (e) => {
@@ -655,6 +660,7 @@
       S.grade = 'all';
       renderControls();
       renderAll();
+      ensureSel();
     });
 
     $$('#nav a').forEach((a) => a.addEventListener('click', (e) => {
